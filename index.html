@@ -489,11 +489,25 @@ function signInWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
   console.log('🔐 Початок авторизації...');
   
-  // Завжди використовуємо redirect — працює і на desktop, і на mobile
-  auth.signInWithRedirect(provider).catch(err => {
-    console.error('❌ Помилка signInWithRedirect:', err);
-    alert('Помилка: ' + err.code + '\n' + err.message);
-  });
+  // Спочатку пробуємо popup (працює на iOS Safari)
+  auth.signInWithPopup(provider)
+    .then(result => {
+      console.log('✅ Успішний вхід через popup:', result.user.email);
+    })
+    .catch(err => {
+      console.warn('⚠️ Popup не спрацював, пробуємо redirect:', err.code);
+      
+      // Якщо popup заблоковано — пробуємо redirect
+      if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+        auth.signInWithRedirect(provider).catch(redirectErr => {
+          console.error('❌ Redirect теж не спрацював:', redirectErr);
+          alert('Помилка авторизації: ' + redirectErr.message + '\n\nСпробуйте відкрити сайт в Chrome замість Safari.');
+        });
+      } else {
+        console.error('❌ Помилка:', err.code, err.message);
+        alert('Помилка: ' + err.message);
+      }
+    });
 }
 
 // Цей код ВИКОНУЄТЬСЯ ОДРАЗУ при завантаженні сторінки
