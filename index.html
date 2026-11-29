@@ -484,24 +484,55 @@ function goToToday() {
   loadEvents();
 }
 
+// ===== АВТОРИЗАЦІЯ =====
 function signInWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
+  console.log('🔐 Початок авторизації...');
   
-  // Для мобільних пристроїв використовуємо redirect замість popup
-  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
-    auth.signInWithRedirect(provider).catch(err => {
-      console.error('Redirect error:', err);
-      alert('Помилка авторизації: ' + err.message);
-    });
-  } else {
-    auth.signInWithPopup(provider).catch(err => {
-      console.error('Popup error:', err);
-      alert('Помилка авторизації: ' + err.message + '\n\nПеревірте, що ваш домен доданий в Authorized domains у Firebase.');
-    });
-  }
+  // Завжди використовуємо redirect — працює і на desktop, і на mobile
+  auth.signInWithRedirect(provider).catch(err => {
+    console.error('❌ Помилка signInWithRedirect:', err);
+    alert('Помилка: ' + err.code + '\n' + err.message);
+  });
 }
 
-function signOut() { auth.signOut(); }
+// Цей код ВИКОНУЄТЬСЯ ОДРАЗУ при завантаженні сторінки
+// Він ловить результат після повернення з Google
+auth.getRedirectResult().then(result => {
+  if (result.user) {
+    console.log('✅ Успішна авторизація через redirect:', result.user.email);
+  } else {
+    console.log('ℹ️ Redirect result пустий (користувач ще не увійшов)');
+  }
+}).catch(err => {
+  console.error('❌ Помилка getRedirectResult:', err.code, err.message);
+});
+
+// Слухач стану авторизації — спрацьовує після будь-якого входу
+auth.onAuthStateChanged(user => {
+  document.getElementById('loadingScreen').style.display = 'none';
+  if (user) {
+    currentUser = user;
+    console.log('👤 Користувач увійшов:', user.email);
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('userAvatar').src = user.photoURL || '';
+    document.getElementById('userName').textContent = user.displayName || user.email;
+    updateWeekLabel();
+    loadEvents();
+  } else {
+    currentUser = null;
+    console.log('👤 Користувач не увійшов');
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+  }
+});
+
+function signOut() { 
+  auth.signOut().then(() => {
+    console.log('👋 Вийшли з акаунту');
+  });
+}
 
 auth.onAuthStateChanged(user => {
   document.getElementById('loadingScreen').style.display = 'none';
