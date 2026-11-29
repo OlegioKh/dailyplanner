@@ -527,6 +527,17 @@ document.getElementById('eventModal').addEventListener('click', (e) => {
   if (e.target === document.getElementById('eventModal')) closeModal();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+ // Обробка повернення після редиректу (для мобільних)
+auth.getRedirectResult().then(result => {
+  if (result.user) {
+    console.log('✅ Успішна авторизація через redirect');
+  }
+}).catch(err => {
+  console.error('❌ Помилка redirect:', err);
+  alert('Помилка авторизації: ' + err.message);
+});
+
 </script>
 </body>
 </html>
