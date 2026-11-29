@@ -486,10 +486,19 @@ function goToToday() {
 
 function signInWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).catch(err => {
-    console.error('Auth error:', err);
-    alert('Помилка авторизації: ' + err.message + '\n\nПеревірте, що ваш домен доданий в Authorized domains у Firebase.');
-  });
+  
+  // Для мобільних пристроїв використовуємо redirect замість popup
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+    auth.signInWithRedirect(provider).catch(err => {
+      console.error('Redirect error:', err);
+      alert('Помилка авторизації: ' + err.message);
+    });
+  } else {
+    auth.signInWithPopup(provider).catch(err => {
+      console.error('Popup error:', err);
+      alert('Помилка авторизації: ' + err.message + '\n\nПеревірте, що ваш домен доданий в Authorized domains у Firebase.');
+    });
+  }
 }
 
 function signOut() { auth.signOut(); }
