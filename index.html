@@ -299,6 +299,33 @@ function populateTimeSelects() {
   endSelect.value = 10;
 }
 
+function populateDateSelect() {
+  const select = document.getElementById('eventDate');
+  select.innerHTML = '';
+
+  const today = new Date();
+  const DAYS_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const MONTHS_UA = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+
+  // Показуємо 14 днів назад і 30 днів вперед
+  for (let i = -14; i <= 30; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+
+    const dayName = DAYS_UA[d.getDay()];
+    const dayNum = d.getDate();
+    const month = MONTHS_UA[d.getMonth()];
+    const year = d.getFullYear();
+
+    const label = `${dayNum} ${month} (${dayName})`;
+    const value = d.toISOString().split('T')[0]; // формат YYYY-MM-DD
+
+    const opt = new Option(label, value);
+    if (i === 0) opt.selected = true; // сьогодні за замовчуванням
+    select.add(opt);
+  }
+}
+
 function buildGrid() {
   const wrapper = document.getElementById('scheduleWrapper');
   wrapper.innerHTML = '';
