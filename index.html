@@ -239,7 +239,7 @@ function populateDateSelect() {
   const today = new Date();
   const DAYS_UA_SHORT = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 
-  for (let i = -14; i <= 30; i++) {
+  for (let i = 0; i <= 90; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() + i);
 
