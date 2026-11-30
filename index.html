@@ -71,6 +71,28 @@
   ::-webkit-scrollbar-track { background: #111; }
   ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
   .loading { text-align: center; padding: 40px; color: #888; }
+
+
+ .notes-folder { margin-bottom:4px; }
+ .notes-folder-header { display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1a1a1a;border-radius:4px;cursor:pointer;user-select:none; }
+ .notes-folder-header:hover { background:#222; }
+ .notes-folder-header .arrow { font-size:10px;color:#666;transition:transform 0.2s;display:inline-block;width:12px; }
+ .notes-folder-header .arrow.open { transform:rotate(90deg); }
+ .notes-folder-header .folder-icon { font-size:14px; }
+ .notes-folder-header .folder-name { flex:1;font-size:13px;color:#fff; }
+ .notes-folder-header .folder-actions { display:none;gap:4px; }
+ .notes-folder-header:hover .folder-actions { display:flex; }
+ .notes-folder-children { margin-left:20px;border-left:1px solid #333;padding-left:8px; }
+ .notes-note { display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0d0d0d;border-radius:4px;cursor:pointer;margin-bottom:2px; }
+ .notes-note:hover { background:#1a1a1a; }
+ .notes-note .note-icon { font-size:12px; }
+ .notes-note .note-name { flex:1;font-size:12px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+ .notes-note .note-actions { display:none;gap:4px; }
+ .notes-note:hover .note-actions { display:flex; }
+ .notes-root-item { margin-bottom:2px; }
+ .mini-btn { background:none;border:none;color:#888;cursor:pointer;font-size:11px;padding:2px 4px; }
+ .mini-btn:hover { color:#f5c518; }
+ 
 </style>
 </head>
 <body>
@@ -92,6 +114,44 @@
 </div>
 
 <div id="mainApp" style="display:none;">
+ <div id="notesPanel" style="position:fixed;top:0;left:-400px;width:25%;min-width:280px;max-width:400px;height:100vh;background:#111;border-right:1px solid #333;z-index:200;transition:left 0.3s;display:flex;flex-direction:column;">
+  <div style="padding:16px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="color:#f5c518;font-size:16px;margin:0;">📝 Записничок</h2>
+    <div style="display:flex;gap:8px;">
+      <button onclick="createFolder()" style="background:#222;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;" title="Нова папка">📁+</button>
+      <button onclick="createNote()" style="background:#222;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;" title="Нова нотатка">📄+</button>
+      <button onclick="toggleNotes()" style="background:#333;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:14px;">✕</button>
+    </div>
+  </div>
+  <div id="notesTree" style="flex:1;overflow-y:auto;padding:8px;"></div>
+</div>
+<div id="notesOverlay" onclick="toggleNotes()" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:150;"></div>
+
+<!-- Модалка редактора нотатки -->
+<div class="modal-overlay" id="noteEditorModal">
+  <div class="modal" style="width:600px;max-width:95vw;">
+    <h2 id="noteEditorTitle">Нова нотатка</h2>
+    <div class="form-group">
+      <label>Назва</label>
+      <input type="text" id="noteTitle" placeholder="Назва нотатки">
+    </div>
+    <div class="form-group">
+      <label>Папка</label>
+      <select id="noteFolder"><option value="">— Без папки (корінь) —</option></select>
+    </div>
+    <div class="form-group">
+      <label>Вміст</label>
+      <textarea id="noteContent" style="min-height:300px;font-family:monospace;font-size:14px;line-height:1.6;" placeholder="Пишіть тут..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-delete" id="btnDeleteNote" onclick="deleteNote()" style="display:none;">Видалити</button>
+      <button class="btn btn-cancel" onclick="closeNoteEditor()">Скасувати</button>
+      <button class="btn btn-save" onclick="saveNote()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+
   <div class="header">
     <h1>📅 DAILY PLANNER</h1>
     <div class="header-right">
@@ -627,6 +687,226 @@ function goToDate() {
       setTimeout(() => { cols[day].style.background = '#0d0d0d'; }, 2000);
     }
   });
+}
+
+ // ===== ЗАПИСНИЧОК =====
+let notes = [];
+let folders = [];
+let editingNoteId = null;
+let notesPanelOpen = false;
+
+function toggleNotes() {
+  notesPanelOpen = !notesPanelOpen;
+  document.getElementById('notesPanel').style.left = notesPanelOpen ? '0' : '-400px';
+  document.getElementById('notesOverlay').style.display = notesPanelOpen ? 'block' : 'none';
+  if (notesPanelOpen) loadNotes();
+}
+
+async function loadNotes() {
+  if (!currentUser) return;
+  try {
+    const notesSnap = await db.collection('notes').where('userId','==',currentUser.uid).get();
+    notes = notesSnap.docs.map(d => ({id:d.id,...d.data()}));
+    
+    const foldersSnap = await db.collection('folders').where('userId','==',currentUser.uid).get();
+    folders = foldersSnap.docs.map(d => ({id:d.id,...d.data()}));
+    
+    renderNotesTree();
+  } catch(err) { console.error('Notes load error:', err); }
+}
+
+function renderNotesTree() {
+  const container = document.getElementById('notesTree');
+  const rootFolders = folders.filter(f => !f.parentId);
+  const rootNotes = notes.filter(n => !n.folderId);
+  
+  let html = '';
+  
+  // Кореневі нотатки
+  rootNotes.forEach(n => {
+    html += renderNoteItem(n, 0);
+  });
+  
+  // Кореневі папки
+  rootFolders.forEach(f => {
+    html += renderFolder(f, 0);
+  });
+  
+  if (!html) {
+    html = '<p style="color:#666;font-size:13px;text-align:center;padding:20px;">Порожньо. Створіть папку або нотатку.</p>';
+  }
+  
+  container.innerHTML = html;
+}
+
+function renderFolder(folder, depth) {
+  const children = folders.filter(f => f.parentId === folder.id);
+  const childNotes = notes.filter(n => n.folderId === folder.id);
+  const hasChildren = children.length > 0 || childNotes.length > 0;
+  const folderId = `folder-${folder.id}`;
+  
+  let html = `<div class="notes-folder">
+    <div class="notes-folder-header" onclick="toggleFolder('${folderId}')">
+      <span class="arrow" id="arrow-${folderId}">▶</span>
+      <span class="folder-icon">📁</span>
+      <span class="folder-name">${escapeHtml(folder.name)}</span>
+      <span class="folder-actions">
+        <button class="mini-btn" onclick="event.stopPropagation();createNote('${folder.id}')" title="Нова нотатка">📄+</button>
+        <button class="mini-btn" onclick="event.stopPropagation();renameFolder('${folder.id}')" title="Перейменувати">✏️</button>
+        <button class="mini-btn" onclick="event.stopPropagation();deleteFolder('${folder.id}')" title="Видалити">🗑️</button>
+      </span>
+    </div>
+    <div class="notes-folder-children" id="${folderId}" style="display:none;">`;
+  
+  childNotes.forEach(n => { html += renderNoteItem(n, depth+1); });
+  children.forEach(f => { html += renderFolder(f, depth+1); });
+  
+  html += `</div></div>`;
+  return html;
+}
+
+function renderNoteItem(note, depth) {
+  return `<div class="notes-root-item" style="margin-left:${depth*20}px;">
+    <div class="notes-note" onclick="openNoteEditor('${note.id}')">
+      <span class="note-icon">📄</span>
+      <span class="note-name">${escapeHtml(note.title)}</span>
+      <span class="note-actions">
+        <button class="mini-btn" onclick="event.stopPropagation();openNoteEditor('${note.id}')" title="Редагувати">✏️</button>
+        <button class="mini-btn" onclick="event.stopPropagation();deleteNoteById('${note.id}')" title="Видалити">🗑️</button>
+      </span>
+    </div>
+  </div>`;
+}
+
+function toggleFolder(id) {
+  const el = document.getElementById(id);
+  const arrow = document.getElementById('arrow-'+id);
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    arrow.classList.add('open');
+  } else {
+    el.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+async function createFolder(parentId = null) {
+  const name = prompt('Назва нової папки:');
+  if (!name || !name.trim()) return;
+  try {
+    await db.collection('folders').add({
+      name: name.trim(),
+      parentId: parentId || null,
+      userId: currentUser.uid,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await loadNotes();
+  } catch(err) { alert('Помилка: '+err.message); }
+}
+
+function createNote(folderId = null) {
+  editingNoteId = null;
+  document.getElementById('noteEditorTitle').textContent = 'Нова нотатка';
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteContent').value = '';
+  document.getElementById('btnDeleteNote').style.display = 'none';
+  
+  // Заповнити список папок
+  const select = document.getElementById('noteFolder');
+  select.innerHTML = '<option value="">— Без папки (корінь) —</option>';
+  folders.forEach(f => {
+    const opt = new Option('📁 '+f.name, f.id);
+    if (f.id === folderId) opt.selected = true;
+    select.add(opt);
+  });
+  
+  document.getElementById('noteEditorModal').classList.add('active');
+}
+
+function openNoteEditor(noteId) {
+  const note = notes.find(n => n.id === noteId);
+  if (!note) return;
+  editingNoteId = noteId;
+  document.getElementById('noteEditorTitle').textContent = 'Редагувати: ' + note.title;
+  document.getElementById('noteTitle').value = note.title;
+  document.getElementById('noteContent').value = note.content || '';
+  document.getElementById('btnDeleteNote').style.display = 'inline-block';
+  
+  const select = document.getElementById('noteFolder');
+  select.innerHTML = '<option value="">— Без папки (корінь) —</option>';
+  folders.forEach(f => {
+    const opt = new Option('📁 '+f.name, f.id);
+    if (f.id === note.folderId) opt.selected = true;
+    select.add(opt);
+  });
+  
+  document.getElementById('noteEditorModal').classList.add('active');
+}
+
+function closeNoteEditor() {
+  document.getElementById('noteEditorModal').classList.remove('active');
+  editingNoteId = null;
+}
+
+async function saveNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  if (!title) { alert('Введіть назву'); return; }
+  
+  const data = {
+    title,
+    content: document.getElementById('noteContent').value,
+    folderId: document.getElementById('noteFolder').value || null,
+    userId: currentUser.uid,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  
+  try {
+    if (editingNoteId) {
+      await db.collection('notes').doc(editingNoteId).update(data);
+    } else {
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection('notes').add(data);
+    }
+    closeNoteEditor();
+    await loadNotes();
+  } catch(err) { alert('Помилка: '+err.message); }
+}
+
+async function deleteNote() {
+  if (!editingNoteId) return;
+  if (!confirm('Видалити нотатку?')) return;
+  await db.collection('notes').doc(editingNoteId).delete();
+  closeNoteEditor();
+  await loadNotes();
+}
+
+async function deleteNoteById(id) {
+  if (!confirm('Видалити нотатку?')) return;
+  await db.collection('notes').doc(id).delete();
+  await loadNotes();
+}
+
+async function renameFolder(id) {
+  const folder = folders.find(f => f.id === id);
+  const newName = prompt('Нова назва папки:', folder.name);
+  if (!newName || !newName.trim()) return;
+  await db.collection('folders').doc(id).update({ name: newName.trim() });
+  await loadNotes();
+}
+
+async function deleteFolder(id) {
+  const childFolders = folders.filter(f => f.parentId === id);
+  const childNotes = notes.filter(n => n.folderId === id);
+  if (childFolders.length > 0 || childNotes.length > 0) {
+    if (!confirm(`У папці є ${childFolders.length} папок і ${childNotes.length} нотаток. Видалити все?`)) return;
+    // Рекурсивне видалення
+    for (const f of childFolders) await deleteFolder(f.id);
+    for (const n of childNotes) await db.collection('notes').doc(n.id).delete();
+  } else {
+    if (!confirm('Видалити папку?')) return;
+  }
+  await db.collection('folders').doc(id).delete();
+  await loadNotes();
 }
  
 </script>
