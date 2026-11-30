@@ -404,19 +404,39 @@ function openModal(event = null, day = 0, hour = 9) {
 
   if (event) {
     document.getElementById('eventTitle').value = event.title;
-    document.getElementById('eventDay').value = event.day;
     document.getElementById('eventCategory').value = event.category || 'work';
     document.getElementById('eventStart').value = event.start;
     document.getElementById('eventEnd').value = event.end;
     document.getElementById('eventDesc').value = event.desc || '';
+
+    // Обчислюємо реальну дату події
+    const today = new Date();
+    const dow = today.getDay();
+    const diff = dow === 0 ? -6 : 1 - dow;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + diff + (event.weekOffset || 0) * 7);
+    const eventDate = new Date(monday);
+    eventDate.setDate(monday.getDate() + event.day);
+    const dateStr = eventDate.toISOString().split('T')[0];
+    document.getElementById('eventDate').value = dateStr;
   } else {
     document.getElementById('eventTitle').value = '';
-    document.getElementById('eventDay').value = day;
     document.getElementById('eventCategory').value = 'work';
     document.getElementById('eventStart').value = hour;
     document.getElementById('eventEnd').value = hour + 1;
     document.getElementById('eventDesc').value = '';
+
+    // Якщо клікнули на конкретний день — вибираємо відповідну дату
+    const today = new Date();
+    const dow = today.getDay();
+    const diff = dow === 0 ? -6 : 1 - dow;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + diff + currentWeekOffset * 7);
+    const targetDate = new Date(monday);
+    targetDate.setDate(monday.getDate() + day);
+    document.getElementById('eventDate').value = targetDate.toISOString().split('T')[0];
   }
+
   document.getElementById('eventModal').classList.add('active');
 }
 
@@ -428,18 +448,42 @@ function closeModal() {
 async function saveEvent() {
   const title = document.getElementById('eventTitle').value.trim();
   if (!title) { alert('Введіть назву події'); return; }
+
   const start = parseFloat(document.getElementById('eventStart').value);
   const end = parseFloat(document.getElementById('eventEnd').value);
   if (end <= start) { alert('Кінець має бути після початку'); return; }
 
+  // Обчислюємо день тижня (0=Пн ... 6=Нд) з вибраної дати
+  const dateStr = document.getElementById('eventDate').value;
+  const selectedDate = new Date(dateStr + 'T00:00:00');
+  const jsDay = selectedDate.getDay(); // 0=Нд, 1=Пн, ..., 6=Сб
+  const day = jsDay === 0 ? 6 : jsDay - 1; // конвертуємо: 0=Пн ... 6=Нд
+
+  // Обчислюємо weekOffset відносно поточного тижня
+  const today = new Date();
+  const todayDow = today.getDay();
+  const todayDiff = todayDow === 0 ? -6 : 1 - todayDow;
+  const thisMonday = new Date(today);
+  thisMonday.setDate(today.getDate() + todayDiff);
+  thisMonday.setHours(0, 0, 0, 0);
+
+  const selectedMonday = new Date(selectedDate);
+  const selDow = selectedDate.getDay();
+  const selDiff = selDow === 0 ? -6 : 1 - selDow;
+  selectedMonday.setDate(selectedDate.getDate() + selDiff);
+  selectedMonday.setHours(0, 0, 0, 0);
+
+  const weekOffset = Math.round((selectedMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
+
   const eventData = {
     title,
-    day: parseInt(document.getElementById('eventDay').value),
+    day,
     category: document.getElementById('eventCategory').value,
-    start, end,
+    start,
+    end,
     desc: document.getElementById('eventDesc').value.trim(),
     userId: currentUser.uid,
-    weekOffset: currentWeekOffset,
+    weekOffset,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
@@ -590,6 +634,7 @@ auth.onAuthStateChanged(user => {
 });
 
 populateTimeSelects();
+populateDateSelect();
 buildGrid();
 
 document.getElementById('eventModal').addEventListener('click', (e) => {
