@@ -284,14 +284,19 @@ function populateTimeSelects() {
   const endSelect = document.getElementById('eventEnd');
   startSelect.innerHTML = '';
   endSelect.innerHTML = '';
-  for (let h = HOURS_START; h < HOURS_END; h++) {
+
+  // 24-годинний формат: 00:00 до 23:30 з кроком 30 хв
+  for (let h = 0; h < 24; h++) {
     for (let m = 0; m < 60; m += 30) {
       const slot = h + m / 60;
-      const label = formatTimeDisplay(slot);
+      const label = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
       startSelect.add(new Option(label, slot));
       endSelect.add(new Option(label, slot));
     }
   }
+  // За замовчуванням: 09:00 – 10:00
+  startSelect.value = 9;
+  endSelect.value = 10;
 }
 
 function buildGrid() {
