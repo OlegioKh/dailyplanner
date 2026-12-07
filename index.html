@@ -46,8 +46,8 @@ body.light-theme {
   --text-secondary: #6B6F8D;
   --text-muted: #8E91A8;
   --text-dark: #2C2E3E;
-  --border-primary: #E8E4F0;
-  --border-secondary: #F0ECF5;
+  --border-primary: #C3B1E1;  /* було #E8E4F0 */
+  --border-secondary: #D5CDE8;  /* було #F0ECF5 */
   --border-accent: #D5CDE8;
   --accent-yellow: #4A4E69;
   --accent-yellow-hover: #3a3d52;
@@ -90,8 +90,16 @@ body {
 .btn-google:hover { opacity: 0.9; }
 .btn-logout { background: var(--bg-button); color: var(--text-primary); }
 .btn-logout:hover { background: var(--bg-button-hover); }
-.btn-add { background: var(--accent-yellow); color: var(--text-dark); padding: 10px 20px; }
-.btn-add:hover { background: var(--accent-yellow-hover); }
+.btn-add {
+  background: var(--accent-yellow);
+  color: #fff;  /* було var(--text-dark) */
+  padding: 10px 20px;
+  font-weight: 700;
+}
+
+.btn-add:hover {
+  background: var(--accent-yellow-hover);
+}
 
 /* Theme toggle button */
 .theme-toggle {
@@ -135,7 +143,8 @@ body {
   display: flex; align-items: flex-start; justify-content: flex-end;
 }
 .day-column {
-  position: relative; border-right: 1px solid var(--border-secondary);
+  position: relative;
+  border-right: 2px solid var(--border-secondary);  /* було 1px */
   background: var(--bg-slot);
   transition: background 0.3s ease;
 }
