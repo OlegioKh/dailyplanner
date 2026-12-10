@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DailyPlanner — My Weekly Schedule</title>
 <style>
- :root {
-  /* Темна тема (за замовчуванням) */
+:root {
   --bg-primary: #0a0a0a;
   --bg-secondary: #111111;
   --bg-tertiary: #1a1a1a;
@@ -46,8 +45,8 @@ body.light-theme {
   --text-secondary: #6B6F8D;
   --text-muted: #8E91A8;
   --text-dark: #2C2E3E;
-  --border-primary: #C3B1E1;  /* було #E8E4F0 */
-  --border-secondary: #D5CDE8;  /* було #F0ECF5 */
+  --border-primary: #C3B1E1;
+  --border-secondary: #D5CDE8;
   --border-accent: #D5CDE8;
   --accent-yellow: #4A4E69;
   --accent-yellow-hover: #3a3d52;
@@ -92,16 +91,12 @@ body {
 .btn-logout:hover { background: var(--bg-button-hover); }
 .btn-add {
   background: var(--accent-yellow);
-  color: #fff;  /* було var(--text-dark) */
+  color: #fff;
   padding: 10px 20px;
   font-weight: 700;
 }
+.btn-add:hover { background: var(--accent-yellow-hover); }
 
-.btn-add:hover {
-  background: var(--accent-yellow-hover);
-}
-
-/* Theme toggle button */
 .theme-toggle {
   width: 40px; height: 40px; border-radius: 50%;
   background: var(--bg-button); border: 1px solid var(--border-accent);
@@ -144,7 +139,7 @@ body {
 }
 .day-column {
   position: relative;
-  border-right: 2px solid var(--border-secondary);  /* було 1px */
+  border-right: 2px solid var(--border-secondary);
   background: var(--bg-slot);
   transition: background 0.3s ease;
 }
@@ -245,38 +240,40 @@ body {
 
 .loading { text-align: center; padding: 40px; color: var(--text-muted); }
 
-/* Notes panel */
 #notesPanel {
   position: fixed; top: 0; left: -400px; width: 25%; min-width: 280px; max-width: 400px;
   height: 100vh; background: var(--bg-secondary);
   border-right: 1px solid var(--border-primary);
   z-index: 200; transition: left 0.3s, background 0.3s;
   display: flex; flex-direction: column;
-  body.light-theme #notesPanel {
-   background: var(--bg-primary);  /* білий замість #111 */
-   border-right: 2px solid var(--border-primary);
-  }
+}
+.notes-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-tertiary);
+}
+.notes-header h2 {
+  color: var(--accent-yellow);
+  font-size: 16px;
+  margin: 0;
+}
+#notesTree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+#notesOverlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 150;
+}
 
-  body.light-theme .notes-folder-header {
-    background: var(--bg-secondary);  /* кремовий замість #1a1a1a */
-  }
-  
-  body.light-theme .notes-folder-header:hover {
-    background: var(--bg-tertiary);  /* рожевий при наведенні */
-  }
-  
-  body.light-theme .notes-note {
-    background: var(--bg-secondary);  /* кремовий замість #0d0d0d */
-  }
-  
-  body.light-theme .notes-note:hover {
-    background: var(--bg-tertiary);  /* рожевий при наведенні */
-  }
-  
-  body.light-theme .notes-folder-children {
-    border-left: 2px solid var(--border-secondary);
-}
-}
+.notes-folder { margin-bottom: 4px; }
 .notes-folder-header {
   display: flex; align-items: center; gap: 6px; padding: 8px 10px;
   background: var(--bg-tertiary); border-radius: 4px; cursor: pointer; user-select: none;
@@ -304,6 +301,31 @@ body {
 .mini-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 11px; padding: 2px 4px; }
 .mini-btn:hover { color: var(--accent-yellow); }
 
+body.light-theme #notesPanel {
+  background: var(--bg-primary);
+  border-right: 2px solid var(--border-primary);
+}
+body.light-theme .notes-header {
+  background: var(--bg-secondary);
+}
+body.light-theme .notes-header h2 {
+  color: #4A4E69;
+}
+body.light-theme .notes-folder-header {
+  background: var(--bg-secondary);
+}
+body.light-theme .notes-folder-header:hover {
+  background: var(--bg-tertiary);
+}
+body.light-theme .notes-note {
+  background: var(--bg-secondary);
+}
+body.light-theme .notes-note:hover {
+  background: var(--bg-tertiary);
+}
+body.light-theme .notes-folder-children {
+  border-left: 2px solid var(--border-secondary);
+}
 body.light-theme .cat-work,
 body.light-theme .cat-personal,
 body.light-theme .cat-health,
@@ -311,22 +333,18 @@ body.light-theme .cat-learning,
 body.light-theme .cat-other {
   color: #fff !important;
 }
-
 body.light-theme .event-block .event-title,
 body.light-theme .event-block .event-time,
 body.light-theme .event-block .event-desc {
   color: #fff !important;
 }
-
 body.light-theme .btn-save {
   color: #fff !important;
   background: #4A4E69;
 }
-
 body.light-theme .btn-save:hover {
   background: #3a3d52;
 }
-
 .btn-notes {
   background: transparent !important;
   border: 1px solid #333 !important;
@@ -335,70 +353,84 @@ body.light-theme .btn-save:hover {
   border-radius: 6px !important;
   transition: all 0.2s;
 }
-
 .btn-notes:hover {
   transform: scale(1.08);
   border-color: var(--accent-yellow) !important;
 }
-
 body.light-theme .btn-notes {
   border: 1px solid #4A4E69 !important;
   background: transparent !important;
 }
-
 body.light-theme .btn-notes:hover {
   border-color: #4A4E69 !important;
   background: rgba(195, 177, 225, 0.2) !important;
 }
-
 .btn-add {
   color: #000 !important;
   font-weight: 700;
 }
-
 body.light-theme .btn-add {
   color: #fff !important;
   background: #4A4E69 !important;
   border: none !important;
 }
-
 body.light-theme .btn-add:hover {
   background: #3a3d52 !important;
 }
-
-/* ===== КАТЕГОРІЇ ПОДІЙ У СВІТЛІЙ ТЕМІ ===== */
 body.light-theme .cat-work {
   background: #f5c518 !important;
   color: #000 !important;
 }
-
 body.light-theme .cat-personal {
   background: #4a90d9 !important;
   color: #fff !important;
 }
-
 body.light-theme .cat-health {
   background: #2ecc71 !important;
   color: #000 !important;
 }
-
 body.light-theme .cat-learning {
   background: #9b59b6 !important;
   color: #fff !important;
 }
-
 body.light-theme .cat-other {
   background: #e67e22 !important;
   color: #000 !important;
 }
-
-/* Текст всередині подій */
 body.light-theme .event-block .event-title,
 body.light-theme .event-block .event-time,
 body.light-theme .event-block .event-desc {
   color: inherit !important;
 }
- 
+
+#copyMoveModal .modal {
+  background: var(--bg-modal);
+  border: 1px solid var(--border-primary);
+}
+#copyMoveModal .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+#copyMoveModal .form-group select:focus {
+  border-color: var(--accent-yellow);
+}
+#periodInfo {
+  background: var(--bg-tertiary);
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+#copyMoveActionBtn {
+  min-width: 120px;
+}
 </style>
 </head>
 <body>
@@ -431,32 +463,30 @@ body.light-theme .event-block .event-desc {
     </div>
     <div id="notesTree"></div>
   </div>
-<div id="notesOverlay" onclick="toggleNotes()"></div>
+  <div id="notesOverlay" onclick="toggleNotes()"></div>
 
-<!-- Модалка редактора нотатки -->
-<div class="modal-overlay" id="noteEditorModal">
-  <div class="modal" style="width:600px;max-width:95vw;">
-    <h2 id="noteEditorTitle">Нова нотатка</h2>
-    <div class="form-group">
-      <label>Назва</label>
-      <input type="text" id="noteTitle" placeholder="Назва нотатки">
-    </div>
-    <div class="form-group">
-      <label>Папка</label>
-      <select id="noteFolder"><option value="">— Без папки (корінь) —</option></select>
-    </div>
-    <div class="form-group">
-      <label>Вміст</label>
-      <textarea id="noteContent" style="min-height:300px;font-family:monospace;font-size:14px;line-height:1.6;" placeholder="Пишіть тут..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-delete" id="btnDeleteNote" onclick="deleteNote()" style="display:none;">Видалити</button>
-      <button class="btn btn-cancel" onclick="closeNoteEditor()">Скасувати</button>
-      <button class="btn btn-save" onclick="saveNote()">Зберегти</button>
+  <div class="modal-overlay" id="noteEditorModal">
+    <div class="modal" style="width:600px;max-width:95vw;">
+      <h2 id="noteEditorTitle">Нова нотатка</h2>
+      <div class="form-group">
+        <label>Назва</label>
+        <input type="text" id="noteTitle" placeholder="Назва нотатки">
+      </div>
+      <div class="form-group">
+        <label>Папка</label>
+        <select id="noteFolder"><option value="">— Без папки (корінь) —</option></select>
+      </div>
+      <div class="form-group">
+        <label>Вміст</label>
+        <textarea id="noteContent" style="min-height:300px;font-family:monospace;font-size:14px;line-height:1.6;" placeholder="Пишіть тут..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-delete" id="btnDeleteNote" onclick="deleteNote()" style="display:none;">Видалити</button>
+        <button class="btn btn-cancel" onclick="closeNoteEditor()">Скасувати</button>
+        <button class="btn btn-save" onclick="saveNote()">Зберегти</button>
+      </div>
     </div>
   </div>
-</div>
-
 
   <div class="header">
     <h1>📅 DAILY PLANNER</h1>
@@ -482,17 +512,17 @@ body.light-theme .event-block .event-desc {
     <button onclick="openCalendar()" style="background:#f5c518;color:#000;padding:6px 12px;border-radius:6px;border:none;cursor:pointer;font-size:16px;" title="Календар">📅</button>
   </div>
 
- <div class="modal-overlay" id="calendarModal">
-  <div class="modal" style="width:380px;">
-    <h2>📅 Обрати дату</h2>
-    <input type="date" id="calendarDateInput" style="width:100%;padding:12px;background:#111;border:1px solid #333;border-radius:6px;color:#fff;font-size:16px;margin-bottom:16px;">
-    <div id="calendarEvents" style="max-height:300px;overflow-y:auto;margin-bottom:16px;"></div>
-    <div class="modal-actions">
-      <button class="btn btn-cancel" onclick="closeCalendar()">Закрити</button>
-      <button class="btn btn-save" onclick="goToDate()">Перейти</button>
+  <div class="modal-overlay" id="calendarModal">
+    <div class="modal" style="width:380px;">
+      <h2>📅 Обрати дату</h2>
+      <input type="date" id="calendarDateInput" style="width:100%;padding:12px;background:#111;border:1px solid #333;border-radius:6px;color:#fff;font-size:16px;margin-bottom:16px;">
+      <div id="calendarEvents" style="max-height:300px;overflow-y:auto;margin-bottom:16px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeCalendar()">Закрити</button>
+        <button class="btn btn-save" onclick="goToDate()">Перейти</button>
+      </div>
     </div>
   </div>
-</div>
 
   <div class="schedule-container">
     <div class="schedule-wrapper" id="scheduleWrapper"></div>
@@ -546,10 +576,71 @@ body.light-theme .event-block .event-desc {
       <label>Опис (необов'язково)</label>
       <textarea id="eventDesc" placeholder="Додаткові нотатки..."></textarea>
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
       <button class="btn btn-delete" id="btnDelete" onclick="deleteEvent()" style="display:none;">Видалити</button>
+      <button class="btn" id="btnCopyMove" onclick="openCopyMoveModal()" style="display:none;background:var(--bg-button);color:var(--accent-yellow);border:1px solid var(--accent-yellow);">📋 Копіювати/Перенести</button>
+      <div style="flex:1;"></div>
       <button class="btn btn-cancel" onclick="closeModal()">Скасувати</button>
       <button class="btn btn-save" onclick="saveEvent()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="copyMoveModal">
+  <div class="modal" style="width:450px;">
+    <h2 id="copyMoveTitle">Копіювати подію</h2>
+    <div style="margin-bottom:16px;">
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:12px;" id="copyMoveEventName"></p>
+    </div>
+    <div class="form-group">
+      <label>Режим</label>
+      <select id="copyMoveMode" onchange="toggleCopyMovePeriod()">
+        <option value="single">На одну дату</option>
+        <option value="period">На період (повторити на кілька днів)</option>
+      </select>
+    </div>
+    <div id="singleDateBlock">
+      <div class="form-group">
+        <label>Дата</label>
+        <select id="copyMoveDate"></select>
+      </div>
+    </div>
+    <div id="periodDateBlock" style="display:none;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>З дати</label>
+          <select id="copyMoveDateFrom"></select>
+        </div>
+        <div class="form-group">
+          <label>По дату</label>
+          <select id="copyMoveDateTo"></select>
+        </div>
+      </div>
+      <div id="periodInfo">Подія повториться щодня вказаний період</div>
+    </div>
+    <div class="form-group">
+      <label>Час (залишити той самий або змінити)</label>
+      <div class="form-row">
+        <div class="form-group">
+          <select id="copyMoveStart"></select>
+        </div>
+        <div class="form-group">
+          <select id="copyMoveEnd"></select>
+        </div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:16px;padding:12px;background:var(--bg-tertiary);border-radius:6px;">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="copyMoveIsMoveCheck" style="width:18px;height:18px;accent-color:var(--accent-yellow);" onchange="updateCopyMoveButtonText()">
+        <div>
+          <div style="font-size:14px;color:var(--text-primary);font-weight:600;">Перенести замість копіювання</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Оригінальна подія буде видалена</div>
+        </div>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeCopyMoveModal()">Скасувати</button>
+      <button class="btn btn-save" id="copyMoveActionBtn" onclick="executeCopyMove()">📋 Копіювати</button>
     </div>
   </div>
 </div>
@@ -618,21 +709,16 @@ function populateDateSelect() {
   const select = document.getElementById('eventDate');
   if (!select) { console.error('eventDate не знайдено!'); return; }
   select.innerHTML = '';
-
   const today = new Date();
   const DAYS_UA_SHORT = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
-
   for (let i = 0; i <= 90; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() + i);
-
     const dayName = DAYS_UA_SHORT[d.getDay()];
     const dayNum = d.getDate();
     const month = MONTHS_UA[d.getMonth()];
-
     const label = `${dayNum} ${month} (${dayName})`;
     const value = d.toISOString().split('T')[0];
-
     const opt = new Option(label, value);
     if (i === 0) opt.selected = true;
     select.add(opt);
@@ -642,18 +728,15 @@ function populateDateSelect() {
 function buildGrid() {
   const wrapper = document.getElementById('scheduleWrapper');
   wrapper.innerHTML = '';
-
   const corner = document.createElement('div');
   corner.className = 'grid-header';
   wrapper.appendChild(corner);
-
   DAYS.forEach((day, i) => {
     const header = document.createElement('div');
     header.className = 'grid-header';
     header.innerHTML = `<span class="day-name">${day}</span><span class="day-label">${DAYS_UA[i]}</span>`;
     wrapper.appendChild(header);
   });
-
   const timeCol = document.createElement('div');
   timeCol.className = 'time-column';
   for (let h = HOURS_START; h < HOURS_END; h++) {
@@ -663,7 +746,6 @@ function buildGrid() {
     timeCol.appendChild(tl);
   }
   wrapper.appendChild(timeCol);
-
   for (let d = 0; d < 7; d++) {
     const dayCol = document.createElement('div');
     dayCol.className = 'day-column';
@@ -681,19 +763,15 @@ function buildGrid() {
 function renderEvents() {
   document.querySelectorAll('.event-block').forEach(el => el.remove());
   const columns = document.querySelectorAll('.day-column');
-
   events.forEach(event => {
     const col = columns[event.day];
     if (!col) return;
-
     const topOffset = (event.start - HOURS_START) * SLOT_HEIGHT;
     const height = (event.end - event.start) * SLOT_HEIGHT;
-
     const block = document.createElement('div');
     block.className = `event-block cat-${event.category || 'work'}`;
     block.style.top = `${topOffset + 2}px`;
     block.style.height = `${Math.max(height - 4, 20)}px`;
-
     block.innerHTML = `
       <div class="event-title">${escapeHtml(event.title)}</div>
       <div class="event-time">${formatTimeDisplay(event.start)}–${formatTimeDisplay(event.end)}</div>
@@ -714,14 +792,13 @@ function openModal(event = null, day = 0, hour = 9) {
   editingEventId = event ? event.id : null;
   document.getElementById('modalTitle').textContent = event ? 'Редагувати подію' : 'Нова подія';
   document.getElementById('btnDelete').style.display = event ? 'inline-block' : 'none';
-
+  document.getElementById('btnCopyMove').style.display = event ? 'inline-block' : 'none';
   if (event) {
     document.getElementById('eventTitle').value = event.title;
     document.getElementById('eventCategory').value = event.category || 'work';
     document.getElementById('eventStart').value = event.start;
     document.getElementById('eventEnd').value = event.end;
     document.getElementById('eventDesc').value = event.desc || '';
-
     const today = new Date();
     const dow = today.getDay();
     const diff = dow === 0 ? -6 : 1 - dow;
@@ -736,7 +813,6 @@ function openModal(event = null, day = 0, hour = 9) {
     document.getElementById('eventStart').value = hour;
     document.getElementById('eventEnd').value = hour + 1;
     document.getElementById('eventDesc').value = '';
-
     const today = new Date();
     const dow = today.getDay();
     const diff = dow === 0 ? -6 : 1 - dow;
@@ -746,7 +822,6 @@ function openModal(event = null, day = 0, hour = 9) {
     targetDate.setDate(monday.getDate() + day);
     document.getElementById('eventDate').value = targetDate.toISOString().split('T')[0];
   }
-
   document.getElementById('eventModal').classList.add('active');
 }
 
@@ -758,31 +833,25 @@ function closeModal() {
 async function saveEvent() {
   const title = document.getElementById('eventTitle').value.trim();
   if (!title) { alert('Введіть назву події'); return; }
-
   const start = parseFloat(document.getElementById('eventStart').value);
   const end = parseFloat(document.getElementById('eventEnd').value);
   if (end <= start) { alert('Кінець має бути після початку'); return; }
-
   const dateStr = document.getElementById('eventDate').value;
   const selectedDate = new Date(dateStr + 'T00:00:00');
   const jsDay = selectedDate.getDay();
   const day = jsDay === 0 ? 6 : jsDay - 1;
-
   const today = new Date();
   const todayDow = today.getDay();
   const todayDiff = todayDow === 0 ? -6 : 1 - todayDow;
   const thisMonday = new Date(today);
   thisMonday.setDate(today.getDate() + todayDiff);
   thisMonday.setHours(0, 0, 0, 0);
-
   const selectedMonday = new Date(selectedDate);
   const selDow = selectedDate.getDay();
   const selDiff = selDow === 0 ? -6 : 1 - selDow;
   selectedMonday.setDate(selectedDate.getDate() + selDiff);
   selectedMonday.setHours(0, 0, 0, 0);
-
   const weekOffset = Math.round((selectedMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
-
   const eventData = {
     title, day,
     category: document.getElementById('eventCategory').value,
@@ -792,7 +861,6 @@ async function saveEvent() {
     weekOffset,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
-
   try {
     if (editingEventId) {
       await db.collection('events').doc(editingEventId).update(eventData);
@@ -917,25 +985,17 @@ function showEventsForDate() {
   const dateStr = document.getElementById('calendarDateInput').value;
   const container = document.getElementById('calendarEvents');
   const selectedDate = new Date(dateStr + 'T00:00:00');
-  
-  // Обчислюємо day і weekOffset
   const today = new Date();
   const todayDow = today.getDay();
   const todayDiff = todayDow === 0 ? -6 : 1 - todayDow;
   const thisMonday = new Date(today);
   thisMonday.setDate(today.getDate() + todayDiff);
   thisMonday.setHours(0,0,0,0);
-  
   const selDow = selectedDate.getDay();
   const selDiff = selDow === 0 ? -6 : 1 - selDow;
   const selectedMonday = new Date(selectedDate);
   selectedMonday.setDate(selectedDate.getDate() + selDiff);
   selectedMonday.setHours(0,0,0,0);
-  
-  const weekOffset = Math.round((selectedMonday - thisMonday) / (7*24*60*60*1000));
-  const day = selDow === 0 ? 6 : selDow - 1;
-  
-  // Фільтруємо події для цієї дати
   const dayEvents = events.filter(e => {
     const eMonday = new Date();
     const eDow = new Date().getDay();
@@ -947,10 +1007,8 @@ function showEventsForDate() {
     eDate.setDate(eMon.getDate() + e.day);
     return eDate.toISOString().split('T')[0] === dateStr;
   });
-  
   const opts = { day:'numeric', month:'long', year:'numeric', weekday:'long' };
   let html = `<h3 style="color:#f5c518;margin-bottom:10px;font-size:14px;">${selectedDate.toLocaleDateString('uk-UA', opts)}</h3>`;
-  
   if (dayEvents.length === 0) {
     html += '<p style="color:#666;font-size:13px;">Немає подій на цю дату</p>';
   } else {
@@ -969,26 +1027,22 @@ function showEventsForDate() {
 function goToDate() {
   const dateStr = document.getElementById('calendarDateInput').value;
   const selectedDate = new Date(dateStr + 'T00:00:00');
-  
   const today = new Date();
   const todayDow = today.getDay();
   const todayDiff = todayDow === 0 ? -6 : 1 - todayDow;
   const thisMonday = new Date(today);
   thisMonday.setDate(today.getDate() + todayDiff);
   thisMonday.setHours(0,0,0,0);
-  
   const selDow = selectedDate.getDay();
   const selDiff = selDow === 0 ? -6 : 1 - selDow;
   const selectedMonday = new Date(selectedDate);
   selectedMonday.setDate(selectedDate.getDate() + selDiff);
   selectedMonday.setHours(0,0,0,0);
-  
   const weekOffset = Math.round((selectedMonday - thisMonday) / (7*24*60*60*1000));
   currentWeekOffset = weekOffset;
   updateWeekLabel();
   loadEvents().then(() => {
     closeCalendar();
-    // Підсвітити день
     const day = selDow === 0 ? 6 : selDow - 1;
     const cols = document.querySelectorAll('.day-column');
     if (cols[day]) {
@@ -998,7 +1052,6 @@ function goToDate() {
   });
 }
 
- // ===== ЗАПИСНИЧОК =====
 let notes = [];
 let folders = [];
 let editingNoteId = null;
@@ -1016,10 +1069,8 @@ async function loadNotes() {
   try {
     const notesSnap = await db.collection('notes').where('userId','==',currentUser.uid).get();
     notes = notesSnap.docs.map(d => ({id:d.id,...d.data()}));
-    
     const foldersSnap = await db.collection('folders').where('userId','==',currentUser.uid).get();
     folders = foldersSnap.docs.map(d => ({id:d.id,...d.data()}));
-    
     renderNotesTree();
   } catch(err) { console.error('Notes load error:', err); }
 }
@@ -1028,32 +1079,19 @@ function renderNotesTree() {
   const container = document.getElementById('notesTree');
   const rootFolders = folders.filter(f => !f.parentId);
   const rootNotes = notes.filter(n => !n.folderId);
-  
   let html = '';
-  
-  // Кореневі нотатки
-  rootNotes.forEach(n => {
-    html += renderNoteItem(n, 0);
-  });
-  
-  // Кореневі папки
-  rootFolders.forEach(f => {
-    html += renderFolder(f, 0);
-  });
-  
+  rootNotes.forEach(n => { html += renderNoteItem(n, 0); });
+  rootFolders.forEach(f => { html += renderFolder(f, 0); });
   if (!html) {
     html = '<p style="color:#666;font-size:13px;text-align:center;padding:20px;">Порожньо. Створіть папку або нотатку.</p>';
   }
-  
   container.innerHTML = html;
 }
 
 function renderFolder(folder, depth) {
   const children = folders.filter(f => f.parentId === folder.id);
   const childNotes = notes.filter(n => n.folderId === folder.id);
-  const hasChildren = children.length > 0 || childNotes.length > 0;
   const folderId = `folder-${folder.id}`;
-  
   let html = `<div class="notes-folder">
     <div class="notes-folder-header" onclick="toggleFolder('${folderId}')">
       <span class="arrow" id="arrow-${folderId}">▶</span>
@@ -1066,10 +1104,8 @@ function renderFolder(folder, depth) {
       </span>
     </div>
     <div class="notes-folder-children" id="${folderId}" style="display:none;">`;
-  
   childNotes.forEach(n => { html += renderNoteItem(n, depth+1); });
   children.forEach(f => { html += renderFolder(f, depth+1); });
-  
   html += `</div></div>`;
   return html;
 }
@@ -1119,8 +1155,6 @@ function createNote(folderId = null) {
   document.getElementById('noteTitle').value = '';
   document.getElementById('noteContent').value = '';
   document.getElementById('btnDeleteNote').style.display = 'none';
-  
-  // Заповнити список папок
   const select = document.getElementById('noteFolder');
   select.innerHTML = '<option value="">— Без папки (корінь) —</option>';
   folders.forEach(f => {
@@ -1128,7 +1162,6 @@ function createNote(folderId = null) {
     if (f.id === folderId) opt.selected = true;
     select.add(opt);
   });
-  
   document.getElementById('noteEditorModal').classList.add('active');
 }
 
@@ -1140,7 +1173,6 @@ function openNoteEditor(noteId) {
   document.getElementById('noteTitle').value = note.title;
   document.getElementById('noteContent').value = note.content || '';
   document.getElementById('btnDeleteNote').style.display = 'inline-block';
-  
   const select = document.getElementById('noteFolder');
   select.innerHTML = '<option value="">— Без папки (корінь) —</option>';
   folders.forEach(f => {
@@ -1148,7 +1180,6 @@ function openNoteEditor(noteId) {
     if (f.id === note.folderId) opt.selected = true;
     select.add(opt);
   });
-  
   document.getElementById('noteEditorModal').classList.add('active');
 }
 
@@ -1160,7 +1191,6 @@ function closeNoteEditor() {
 async function saveNote() {
   const title = document.getElementById('noteTitle').value.trim();
   if (!title) { alert('Введіть назву'); return; }
-  
   const data = {
     title,
     content: document.getElementById('noteContent').value,
@@ -1168,7 +1198,6 @@ async function saveNote() {
     userId: currentUser.uid,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
-  
   try {
     if (editingNoteId) {
       await db.collection('notes').doc(editingNoteId).update(data);
@@ -1208,7 +1237,6 @@ async function deleteFolder(id) {
   const childNotes = notes.filter(n => n.folderId === id);
   if (childFolders.length > 0 || childNotes.length > 0) {
     if (!confirm(`У папці є ${childFolders.length} папок і ${childNotes.length} нотаток. Видалити все?`)) return;
-    // Рекурсивне видалення
     for (const f of childFolders) await deleteFolder(f.id);
     for (const n of childNotes) await db.collection('notes').doc(n.id).delete();
   } else {
@@ -1218,11 +1246,9 @@ async function deleteFolder(id) {
   await loadNotes();
 }
 
- // ===== ПЕРЕМІКАЧ ТЕМ =====
 function toggleTheme() {
   const body = document.body;
   const icon = document.getElementById('themeIcon');
-  
   if (body.classList.contains('light-theme')) {
     body.classList.remove('light-theme');
     icon.textContent = '🌙';
@@ -1234,7 +1260,6 @@ function toggleTheme() {
   }
 }
 
-// Завантаження збереженої теми при старті
 (function loadSavedTheme() {
   const saved = localStorage.getItem('theme');
   const icon = document.getElementById('themeIcon');
@@ -1243,7 +1268,182 @@ function toggleTheme() {
     if (icon) icon.textContent = '☀️';
   }
 })();
- 
+
+// ===== КОПІЮВАННЯ/ПЕРЕНЕСЕННЯ ПОДІЙ =====
+let copyMoveSourceEvent = null;
+
+function openCopyMoveModal() {
+  if (!editingEventId) return;
+  const event = events.find(e => e.id === editingEventId);
+  if (!event) return;
+  copyMoveSourceEvent = event;
+  document.getElementById('copyMoveEventName').textContent = `Подія: "${event.title}"`;
+  document.getElementById('copyMoveTitle').textContent = 'Копіювати/Перенести подію';
+  document.getElementById('copyMoveMode').value = 'single';
+  document.getElementById('copyMoveIsMoveCheck').checked = false;
+  document.getElementById('copyMoveStart').value = event.start;
+  document.getElementById('copyMoveEnd').value = event.end;
+  populateCopyMoveDates();
+  toggleCopyMovePeriod();
+  document.getElementById('copyMoveModal').classList.add('active');
+}
+
+function closeCopyMoveModal() {
+  document.getElementById('copyMoveModal').classList.remove('active');
+  copyMoveSourceEvent = null;
+}
+
+function toggleCopyMovePeriod() {
+  const mode = document.getElementById('copyMoveMode').value;
+  document.getElementById('singleDateBlock').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('periodDateBlock').style.display = mode === 'period' ? 'block' : 'none';
+  updateCopyMoveButtonText();
+}
+
+function updateCopyMoveButtonText() {
+  const isMove = document.getElementById('copyMoveIsMoveCheck').checked;
+  const mode = document.getElementById('copyMoveMode').value;
+  const btn = document.getElementById('copyMoveActionBtn');
+  if (mode === 'single') {
+    btn.textContent = isMove ? '🔄 Перенести' : '📋 Копіювати';
+  } else {
+    btn.textContent = isMove ? '⚠️ Перенести на період' : '📅 Створити на період';
+  }
+  if (isMove && mode === 'period') {
+    document.getElementById('periodInfo').innerHTML = '<span style="color:#e74c3c;">⚠️ Увага: оригінальна подія буде видалена, а нові створені на кожний день періоду</span>';
+  } else if (mode === 'period') {
+    const dateFrom = document.getElementById('copyMoveDateFrom').value;
+    const dateTo = document.getElementById('copyMoveDateTo').value;
+    if (dateFrom && dateTo) {
+      const from = new Date(dateFrom);
+      const to = new Date(dateTo);
+      const days = Math.round((to - from) / (1000 * 60 * 60 * 24)) + 1;
+      document.getElementById('periodInfo').textContent = `Подія повториться ${days} дн. (${dateFrom} → ${dateTo})`;
+    }
+  }
+}
+
+function populateCopyMoveDates() {
+  const selects = ['copyMoveDate', 'copyMoveDateFrom', 'copyMoveDateTo'];
+  const today = new Date();
+  const DAYS_UA_SHORT = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const MONTHS_UA = ['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+  selects.forEach(selectId => {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    select.innerHTML = '';
+    for (let i = 0; i <= 90; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dayName = DAYS_UA_SHORT[d.getDay()];
+      const dayNum = d.getDate();
+      const month = MONTHS_UA[d.getMonth()];
+      const label = `${dayNum} ${month} (${dayName})`;
+      const value = d.toISOString().split('T')[0];
+      select.add(new Option(label, value));
+    }
+    if (selectId === 'copyMoveDateTo') {
+      const weekLater = new Date(today);
+      weekLater.setDate(today.getDate() + 7);
+      select.value = weekLater.toISOString().split('T')[0];
+    }
+    select.onchange = updateCopyMoveButtonText;
+  });
+}
+
+async function executeCopyMove() {
+  if (!copyMoveSourceEvent) return;
+  const mode = document.getElementById('copyMoveMode').value;
+  const isMove = document.getElementById('copyMoveIsMoveCheck').checked;
+  const start = parseFloat(document.getElementById('copyMoveStart').value);
+  const end = parseFloat(document.getElementById('copyMoveEnd').value);
+  if (end <= start) { alert('Кінець має бути після початку'); return; }
+  const today = new Date();
+  const todayDow = today.getDay();
+  const todayDiff = todayDow === 0 ? -6 : 1 - todayDow;
+  const thisMonday = new Date(today);
+  thisMonday.setDate(today.getDate() + todayDiff);
+  thisMonday.setHours(0, 0, 0, 0);
+  try {
+    if (mode === 'single') {
+      const dateStr = document.getElementById('copyMoveDate').value;
+      const selectedDate = new Date(dateStr + 'T00:00:00');
+      const jsDay = selectedDate.getDay();
+      const day = jsDay === 0 ? 6 : jsDay - 1;
+      const selDow = selectedDate.getDay();
+      const selDiff = selDow === 0 ? -6 : 1 - selDow;
+      const selectedMonday = new Date(selectedDate);
+      selectedMonday.setDate(selectedDate.getDate() + selDiff);
+      selectedMonday.setHours(0, 0, 0, 0);
+      const weekOffset = Math.round((selectedMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
+      const eventData = {
+        title: copyMoveSourceEvent.title,
+        day,
+        category: copyMoveSourceEvent.category,
+        start, end,
+        desc: copyMoveSourceEvent.desc,
+        userId: currentUser.uid,
+        weekOffset,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await db.collection('events').add(eventData);
+      if (isMove) {
+        await db.collection('events').doc(copyMoveSourceEvent.id).delete();
+        alert('✅ Подію перенесено!');
+      } else {
+        alert('✅ Подію скопійовано!');
+      }
+    } else {
+      const dateFrom = document.getElementById('copyMoveDateFrom').value;
+      const dateTo = document.getElementById('copyMoveDateTo').value;
+      const fromDate = new Date(dateFrom);
+      const toDate = new Date(dateTo);
+      if (toDate < fromDate) { alert('Кінцева дата має бути після початкової'); return; }
+      let createdCount = 0;
+      const current = new Date(fromDate);
+      while (current <= toDate) {
+        const jsDay = current.getDay();
+        const day = jsDay === 0 ? 6 : jsDay - 1;
+        const selDow = current.getDay();
+        const selDiff = selDow === 0 ? -6 : 1 - selDow;
+        const selectedMonday = new Date(current);
+        selectedMonday.setDate(current.getDate() + selDiff);
+        selectedMonday.setHours(0, 0, 0, 0);
+        const weekOffset = Math.round((selectedMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
+        const eventData = {
+          title: copyMoveSourceEvent.title,
+          day,
+          category: copyMoveSourceEvent.category,
+          start, end,
+          desc: copyMoveSourceEvent.desc,
+          userId: currentUser.uid,
+          weekOffset,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection('events').add(eventData);
+        createdCount++;
+        current.setDate(current.getDate() + 1);
+      }
+      if (isMove) {
+        await db.collection('events').doc(copyMoveSourceEvent.id).delete();
+        alert(`✅ Перенесено: створено ${createdCount} подій, оригінал видалено`);
+      } else {
+        alert(`✅ Створено ${createdCount} подій на період!`);
+      }
+    }
+    closeCopyMoveModal();
+    await loadEvents();
+  } catch (err) {
+    console.error('Copy/Move error:', err);
+    alert('Помилка: ' + err.message);
+  }
+}
+
+document.getElementById('copyMoveModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('copyMoveModal')) closeCopyMoveModal();
+});
 </script>
 </body>
 </html>
